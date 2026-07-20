@@ -1,0 +1,1134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dose &amp; Unit Converter</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text x='50' y='48' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='bold' font-size='46' fill='%238BCBDD' textLength='88' lengthAdjust='spacingAndGlyphs'>EHC</text><text x='50' y='87' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='bold' font-size='46' fill='%238BCBDD' textLength='88' lengthAdjust='spacingAndGlyphs'>NYC</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&family=Montserrat:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════════════
+   Elite Health Center NYC — Dose & Unit Converter
+   Design system derived from exactly three brand colors:
+     #8BCBDD (primary) · #092E39 (dark) · #FFFFFF
+   Both brand colors live at ~194° hue, so every tint, shade and
+   "neutral" below is a step on that single 194° ramp. No gray.
+   ══════════════════════════════════════════════════════════════ */
+:root{
+  /* ─── The three source colors ─── */
+  --brand:#8BCBDD;
+  --navy:#092E39;
+  --white:#FFFFFF;
+
+  /* ─── 194° ramp, derived only from the two brand colors ─── */
+  --c950:#04161C;
+  --c900:#092E39;   /* = brand dark    */
+  --c850:#0B3644;
+  --c800:#0E4252;
+  --c700:#134F62;
+  --c600:#186478;
+  --c500:#2A8299;
+  --c400:#57A7C0;
+  --c300:#8BCBDD;   /* = brand primary */
+  --c250:#A2D6E4;
+  --c200:#B8E0EB;
+  --c150:#CDE9F1;
+  --c100:#DEF0F6;
+  --c50:#EDF7FA;
+  --c25:#F5FBFD;
+
+  /* ─── Text (navy-tinted, never neutral) ─── */
+  --ink:#092E39;      /* headings   */
+  --body:#38545F;     /* body       */
+  --muted:#587581;    /* secondary — 4.67:1 on tinted surfaces */
+  --soft:#86A3AE;     /* placeholder*/
+
+  /* ─── Structure ─── */
+  --page:#F2F8FB;
+  --line:#D8EAF1;     /* decorative border — light brand */
+  --line2:#E9F3F7;    /* divider                         */
+  --surface:#F5FAFC;  /* inactive surface                */
+  /* form-control boundaries need 3:1 (WCAG 1.4.11) — a decorative
+     hairline is not a legal control edge, so fields get their own token */
+  --field:#6A9CB1;      /* 3.00:1 on white */
+  --field-hov:#4F8DA3;  /* 3.66:1 on white */
+
+  /* ─── Aliases (keep every existing rule working) ─── */
+  --brand-blue:var(--brand);
+  --accent-50:var(--c50);  --accent-100:var(--c100); --accent-200:var(--c200);
+  --accent-600:var(--c600); --accent-700:var(--c700);
+  --n900:var(--ink); --n700:var(--body); --n600:var(--muted); --n500:var(--muted);
+  --n400:var(--soft); --n300:var(--c200); --n200:var(--line);
+  --n100:var(--line2); --n50:var(--surface);
+  --ink-a:var(--ink);
+  --teal:var(--c600); --teal-dk:var(--navy); --teal-br:var(--brand);
+  --mint:var(--c50); --line-a:var(--line);
+
+  /* ─── Safety semantics — intentionally NOT brand-coloured.
+         Reserved for genuine danger so it can never be mistaken
+         for decoration. ─── */
+  --red:#B42318;  --red-bg:#FEF3F2; --red-line:#FBD5D2;
+  --amber:#8A5A08; --amber-bg:#FFFAEB; --amber-line:#F6E0A6;
+
+  /* ─── 8px spacing scale ─── */
+  --s1:8px; --s2:16px; --s3:24px; --s4:32px; --s5:40px; --s6:48px;
+
+  /* ─── Radius ─── */
+  --r-card:18px;  --r-input:14px;  --r-btn:14px;  --r-sm:10px;
+  --r:var(--r-card);
+
+  /* ─── Shadows — subtle only ─── */
+  --sh-xs:0 1px 2px rgba(9,46,57,.04);
+  --sh-sm:0 2px 8px rgba(9,46,57,.05);
+  --sh:0 10px 25px rgba(9,46,57,.08);
+  --sh-md:0 14px 32px rgba(9,46,57,.10);
+  --sh-deep:0 18px 44px rgba(9,46,57,.22);
+
+  /* ─── Motion ─── */
+  --t:170ms cubic-bezier(.4,0,.2,1);
+  --t-fast:150ms cubic-bezier(.4,0,.2,1);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+html{scroll-behavior:smooth}
+body{
+  font-family:Inter,system-ui,'Segoe UI',sans-serif;
+  background:var(--page);color:var(--body);
+  font-size:15px;line-height:1.6;letter-spacing:-.005em;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+}
+
+.wrap{max-width:900px;margin:0 auto;padding:0 var(--s3)}
+
+/* ─────────── Typography hierarchy ─────────── */
+h1,h2,h3{color:var(--ink);letter-spacing:-.028em;line-height:1.15}
+h1{font-size:clamp(28px,4vw,40px);font-weight:800}
+h2{font-size:20px;font-weight:700;line-height:1.3}
+h3{
+  font-size:11.5px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.13em;color:var(--c700);line-height:1.4;
+}
+.mono{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+
+/* ─────────── Top disclaimer strip ───────────
+   Brand-tinted, not red: this is a standing notice, and reserving
+   red for the live overdose alert keeps that warning meaningful. */
+.safety{
+  background:var(--c50);border-bottom:1px solid var(--c150);
+  color:var(--c800);padding:var(--s1) var(--s3);
+  text-align:center;font-size:13px;font-weight:500;line-height:1.5;
+}
+.safety b{font-weight:700;color:var(--navy)}
+
+/* ─────────── Hero ─────────── */
+header{
+  background:var(--navy);color:var(--white);
+  padding:var(--s4) 0;margin-bottom:var(--s4);
+  position:relative;overflow:hidden;
+}
+header::after{
+  content:"";position:absolute;top:-140px;right:-90px;
+  width:420px;height:420px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(139,203,221,.16),transparent 68%);
+}
+header .wrap{position:relative;z-index:1;text-align:center}
+header h1{color:var(--white);max-width:22ch;margin:0 auto}
+header p{
+  color:#A6C6CE;font-size:15px;line-height:1.6;
+  margin:var(--s1) auto 0;max-width:60ch;
+}
+/* logo centred and enlarged — it is the main brand cue on this page */
+.head-top{
+  display:flex;align-items:center;justify-content:center;
+  gap:var(--s3);flex-wrap:wrap;margin-bottom:var(--s3);
+}
+header .logo .word{font-size:clamp(44px,7vw,64px)}
+header .logo .sub{font-size:clamp(9.5px,1.35vw,13px);letter-spacing:.28em;margin-top:11px}
+.badge{
+  display:inline-block;background:rgba(139,203,221,.14);
+  border:1px solid rgba(139,203,221,.26);
+  color:var(--brand);font-size:10.5px;font-weight:700;
+  letter-spacing:.13em;text-transform:uppercase;
+  padding:5px 12px;border-radius:20px;margin-bottom:var(--s1);
+}
+
+/* ─────────── Cards ─────────── */
+.card{
+  background:var(--white);border:1px solid var(--line);
+  border-radius:var(--r-card);padding:var(--s4);
+  box-shadow:var(--sh);margin-bottom:var(--s3);
+  transition:box-shadow var(--t),border-color var(--t);
+}
+.card:hover{box-shadow:var(--sh-md);border-color:var(--c150)}
+.card-head{margin-bottom:var(--s3);padding-bottom:var(--s2);border-bottom:1px solid var(--line2)}
+.card-head .top{display:flex;align-items:center;gap:var(--s1);flex-wrap:wrap}
+.card-head h2{margin-top:6px}
+.card-head p{font-size:13.5px;margin-top:6px;color:var(--muted)}
+.tag{
+  font-size:10px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;
+  padding:4px 10px;border-radius:6px;
+  background:var(--c50);color:var(--c700);border:1px solid var(--c150);
+}
+
+/* ─────────── Labels + fields ─────────── */
+label{display:block;font-size:13px;font-weight:500;color:var(--ink);margin-bottom:var(--s1)}
+label small{font-weight:500;color:var(--muted)}
+
+input,select{
+  width:100%;height:52px;padding:0 16px;
+  border:1.5px solid var(--field);border-radius:var(--r-input);
+  font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;
+  font-size:16px;font-weight:700;color:var(--navy);background:var(--white);
+  transition:border-color var(--t),box-shadow var(--t),background var(--t),color var(--t);
+}
+input::placeholder{
+  color:var(--soft);font-weight:500;
+  font-family:Inter,sans-serif;font-size:14.5px;letter-spacing:0;
+}
+input:hover,select:hover{border-color:var(--field-hov)}
+input:focus,select:focus{
+  outline:0;border-color:var(--c500);background:var(--white);
+  box-shadow:0 0 0 4px rgba(139,203,221,.34);
+}
+input:focus-visible,select:focus-visible{
+  outline:2px solid transparent;   /* ring above is the visible indicator */
+}
+/* filled = holds a real value.
+   NOTE: tint the background ONLY. `:not(:placeholder-shown)` has the same
+   specificity (0,1,1) as `:focus` and sits later in the sheet, so declaring
+   border-color here would silently beat the focus border on every filled
+   field — which is the normal state of this form. */
+input:not(:placeholder-shown){background:var(--c25)}
+input:not(:placeholder-shown):focus{background:var(--white)}
+
+select{
+  font-family:Inter,sans-serif;font-size:15px;font-weight:600;
+  color:var(--c800);cursor:pointer;
+  appearance:none;-webkit-appearance:none;-moz-appearance:none;
+  padding-right:40px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23186478' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;background-size:16px;
+}
+
+/* ─────────── Buttons ─────────── */
+button,.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);
+  height:52px;padding:0 var(--s3);border:0;border-radius:var(--r-btn);
+  background:var(--brand);color:var(--navy);
+  font-family:Inter,sans-serif;font-size:15px;font-weight:700;letter-spacing:-.01em;
+  cursor:pointer;box-shadow:var(--sh-sm);
+  transition:background var(--t),box-shadow var(--t),transform var(--t-fast);
+}
+button:hover,.btn:hover{background:var(--c250);box-shadow:var(--sh);transform:translateY(-1px)}
+button:active,.btn:active{transform:translateY(0);box-shadow:var(--sh-xs);background:var(--c400)}
+button:focus-visible,.btn:focus-visible{outline:0;box-shadow:0 0 0 4px rgba(139,203,221,.45)}
+
+/* ─────────── Stepped form ─────────── */
+.step{margin-bottom:var(--s3)}
+.step:last-child{margin-bottom:0}
+.step-lbl{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s1);flex-wrap:wrap}
+.step-n{
+  width:28px;height:28px;border-radius:9px;flex:none;display:grid;place-items:center;
+  font-size:12px;font-weight:800;font-family:Inter,sans-serif;
+  background:var(--white);border:1.5px solid var(--c200);color:var(--muted);
+  transition:background var(--t),border-color var(--t),color var(--t),box-shadow var(--t);
+}
+.step.done .step-n{
+  background:var(--c600);border-color:var(--c600);color:var(--white);
+  box-shadow:0 4px 12px rgba(24,100,120,.30);
+}
+.step-lbl > span:not(.step-n){
+  font-size:15px;font-weight:600;color:var(--muted);
+  letter-spacing:-.012em;transition:color var(--t);
+}
+.step.done .step-lbl > span:not(.step-n){color:var(--ink)}
+.step-lbl small{font-weight:500;color:var(--muted);font-size:12.5px}
+
+.dose-row{display:flex}
+.dose-row input{border-radius:var(--r-input) 0 0 var(--r-input);border-right:0}
+.dose-row select{
+  width:auto;min-width:104px;border-radius:0 var(--r-input) var(--r-input) 0;
+  font-family:'JetBrains Mono',monospace;font-weight:700;font-size:15px;
+  background-color:var(--surface);color:var(--navy);
+  border-color:var(--field);border-left:1.5px solid var(--field);
+}
+.dose-row select:hover{background-color:var(--c50);border-color:var(--field-hov)}
+.dose-row input:focus + select{border-left-color:var(--c500)}
+
+.conc-input{position:relative;flex:1;min-width:0}
+.conc-input input{padding-right:62px}
+.conc-input .cunit{
+  position:absolute;right:16px;top:50%;transform:translateY(-50%);
+  font-size:12.5px;font-weight:500;color:var(--muted);pointer-events:none;
+  font-family:Inter,sans-serif;
+}
+
+/* ─────────── Medication display (selected state) ─────────── */
+.med-display{
+  background:var(--c50);border:1.5px solid var(--c250);border-radius:var(--r-input);
+  padding:15px 20px;min-height:52px;
+  font-family:'JetBrains Mono',monospace;font-weight:700;font-size:16px;
+  color:var(--c800);display:flex;align-items:center;gap:12px;
+  letter-spacing:-.015em;box-shadow:var(--sh-sm);
+  transition:background var(--t),border-color var(--t),color var(--t),box-shadow var(--t);
+}
+.med-display i{
+  width:9px;height:9px;border-radius:50%;background:var(--c600);flex:none;
+  box-shadow:0 0 0 4px rgba(139,203,221,.32);
+}
+.med-display.empty{
+  background:var(--surface);border:1.5px dashed var(--c200);
+  color:var(--muted);box-shadow:none;
+}
+.med-display.empty i{background:var(--c200);box-shadow:none}
+.med-display .ph{color:var(--muted);font-weight:500;font-family:Inter,sans-serif;font-size:14.5px}
+
+/* ─────────── "view units in a syringe" helper + link-out ─────────── */
+.unit-tip{
+  display:flex;align-items:center;gap:8px;margin-top:var(--s2);
+  font-size:14px;color:var(--c800);line-height:1.4;
+}
+.unit-tip b{font-weight:700;color:var(--navy)}
+.btn-unit{
+  /* height:auto so the long label can wrap on narrow screens instead of
+     being clipped by the fixed 52px button height */
+  display:flex;width:100%;height:auto;min-height:52px;
+  padding:12px 20px;margin-top:12px;
+  text-align:center;line-height:1.35;font-size:14.5px;
+  text-decoration:none;
+}
+/* it is an <a>, so a:focus-visible{border-radius:6px} would otherwise snap
+   the corners from 14px to 6px on keyboard focus — restore the button radius */
+.btn-unit:focus-visible{
+  outline:2px solid var(--c500);outline-offset:3px;border-radius:var(--r-btn);
+}
+
+/* ─────────── THE REVEAL — results ─────────── */
+.result{
+  position:relative;overflow:hidden;border-radius:var(--r-card);
+  padding:var(--s4);margin-top:var(--s3);
+  background:linear-gradient(150deg,#0F4356 0%,#092E39 56%,#061F27 100%);
+  color:var(--white);box-shadow:var(--sh-deep);
+  transition:background 200ms ease,box-shadow 200ms ease,border-color 200ms ease;
+}
+.result::before{
+  content:"";position:absolute;top:-90px;right:-70px;width:290px;height:290px;border-radius:50%;
+  background:radial-gradient(circle,rgba(139,203,221,.26),transparent 66%);pointer-events:none;
+}
+.result:not(.is-empty){animation:resultIn 200ms cubic-bezier(.4,0,.2,1)}
+@keyframes resultIn{
+  from{opacity:0;transform:translateY(6px)}
+  to{opacity:1;transform:none}
+}
+.result.is-empty{
+  background:var(--surface);border:1.5px dashed var(--c200);
+  color:var(--muted);box-shadow:none;
+}
+.result.is-empty::before{display:none}
+
+.res-eyebrow{
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+  color:var(--brand);margin-bottom:var(--s3);
+}
+.result.is-empty .res-eyebrow{color:var(--muted)}
+
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2);position:relative}
+.tile{
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);
+  border-radius:var(--r-input);padding:var(--s3) var(--s2);text-align:center;
+  transition:background var(--t),border-color var(--t),box-shadow var(--t),transform var(--t);
+}
+.tile.calc{
+  background:rgba(255,255,255,.13);border-color:rgba(139,203,221,.46);
+  box-shadow:0 10px 26px rgba(0,0,0,.20), inset 0 1px 0 rgba(255,255,255,.15);
+}
+.tile.given{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.09)}
+
+.tile b{
+  display:block;font-size:10.4px;letter-spacing:.14em;text-transform:uppercase;
+  font-weight:700;margin-bottom:var(--s2);color:var(--c250);
+}
+.tile.given b{color:#9FB8C2}
+.tile .v{
+  font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;
+  font-size:clamp(30px,4.4vw,42px);font-weight:700;
+  letter-spacing:-.042em;line-height:1;color:var(--white);
+}
+.tile.given .v{color:#C7D9DF}
+.tile .v span{
+  font-size:.36em;font-weight:500;display:block;margin-top:var(--s1);
+  letter-spacing:.04em;color:var(--c200);font-family:Inter,sans-serif;
+}
+.tile .flag{
+  font-size:9.2px;text-transform:uppercase;letter-spacing:.12em;
+  font-weight:700;margin-top:12px;color:#9FB8C2;
+}
+.tile.calc .flag{color:var(--c250)}
+
+.result.is-empty .tile{background:var(--white);border-color:var(--line);box-shadow:none}
+.result.is-empty .tile b{color:var(--muted)}
+.result.is-empty .tile .v{color:var(--c200)}
+.result.is-empty .tile .v span{color:var(--soft)}
+.result.is-empty .tile .flag{color:transparent}
+
+.math{
+  margin-top:var(--s3);padding-top:var(--s2);
+  border-top:1px solid rgba(255,255,255,.16);
+  font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;
+  font-size:13px;color:#A3C4D0;line-height:2;position:relative;
+}
+.math b{color:var(--white);font-weight:700}
+.result.is-empty .math{border-top-color:var(--line);color:var(--muted)}
+
+.formula-note{
+  font-family:'JetBrains Mono',monospace;font-size:12.4px;color:var(--muted);
+  background:var(--surface);border:1px solid var(--line2);
+  border-radius:var(--r-sm);padding:12px 16px;margin-top:var(--s2);line-height:1.7;
+}
+
+/* ─────────── Syringe ─────────── */
+.syr-wrap{margin-top:var(--s3)}
+.syr-lbl{
+  display:flex;justify-content:center;font-size:11.5px;font-weight:600;
+  color:var(--muted);margin-bottom:2px;text-transform:uppercase;letter-spacing:.07em;
+}
+svg.syringe{width:auto;max-width:210px;height:auto;display:block;margin:var(--s1) auto 0}
+
+/* ─────────── Alerts ─────────── */
+.alert{
+  display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-input);
+  font-size:13.5px;margin-top:var(--s2);line-height:1.6;align-items:flex-start;
+}
+.alert svg{width:17px;height:17px;flex:none;margin-top:3px}
+.alert.warn{background:var(--amber-bg);border:1px solid var(--amber-line);color:var(--amber)}
+.alert.danger{background:var(--red-bg);border:1px solid var(--red-line);color:var(--red)}
+.alert.info{background:var(--c50);border:1px solid var(--c150);color:var(--c800)}
+.alert b{font-weight:700}
+.hide{display:none}
+
+/* ─────────── Disclaimer ─────────── */
+.disclaimer{
+  margin-top:var(--s4);padding:var(--s3);background:var(--white);
+  border:1px solid var(--line);border-radius:var(--r-card);
+  font-size:12.2px;line-height:1.8;color:var(--muted);box-shadow:var(--sh-xs);
+}
+.disclaimer b{color:var(--body)}
+
+/* ─────────── Brand logo ─────────── */
+.logo{display:inline-block;line-height:1}
+.logo .word{
+  font-family:'Montserrat',sans-serif;font-weight:800;font-size:34px;
+  letter-spacing:-.022em;color:var(--white);position:relative;display:inline-block;
+}
+.logo .word span{color:var(--brand)}
+.logo .word sup{font-size:.26em;font-weight:700;vertical-align:super;opacity:.55;margin-left:2px;letter-spacing:0}
+.logo .sub{
+  font-family:'Montserrat',sans-serif;font-size:8.4px;font-weight:700;
+  letter-spacing:.235em;color:#9CBFC7;text-transform:uppercase;
+  margin-top:var(--s1);white-space:nowrap;
+}
+
+/* ─────────── Footer ─────────── */
+/* sized to sit level with the header block rather than towering over it */
+.brandfoot{background:var(--navy);color:#A6C6CE;margin-top:var(--s5);padding:var(--s3) 0 0;width:100%}
+.bf-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:var(--s3);padding-bottom:var(--s2);align-items:start}
+.brandfoot .logo .word{font-size:22px}
+.brandfoot .logo .sub{font-size:6.8px;letter-spacing:.19em;margin-top:4px}
+/* inline-block so it shrink-wraps the logo — that lets the rating below
+   centre against the logo's real width rather than the whole column */
+.bf-brand{display:inline-block}
+/* Footer logo lockup — rebuilt to match the supplied artwork: registered
+   mark, white sub-line, and gold stars set between two hairlines. Drawn in
+   CSS rather than an image so it stays sharp at any size and the page keeps
+   its single-file / zero-dependency property. */
+.brandfoot .logo .word sup{color:var(--brand);opacity:1;font-size:.30em}
+.brandfoot .logo .sub{color:var(--white);font-size:7.6px;letter-spacing:.2em}
+.logo-stars{display:flex;align-items:center;gap:9px;margin-top:8px}
+.logo-stars i{flex:1;height:1px;background:rgba(255,255,255,.28)}
+/* the one deliberate non-palette colour: gold reads as "rating" instantly,
+   and at 8.9:1 on the navy it is comfortably legible */
+.logo-stars span{color:#FFC53D;font-size:11.5px;letter-spacing:2.5px;line-height:1}
+.bf-tag{font-size:12.2px;color:#8FACB5;margin-top:10px;max-width:290px;line-height:1.55}
+.bf-owner{
+  font-size:11.8px;color:#A6C6CE;margin-top:9px;max-width:290px;line-height:1.55;
+  padding-top:9px;border-top:1px solid rgba(255,255,255,.1);
+}
+.bf-owner b{color:var(--white);font-weight:700}
+.bf-contact h5{
+  font-family:'Montserrat',sans-serif;color:var(--white);font-size:10.4px;font-weight:800;
+  letter-spacing:.15em;text-transform:uppercase;margin-bottom:12px;
+}
+.bf-rows{display:grid;grid-template-columns:1fr 1fr;gap:10px var(--s3)}
+.bf-rows > div{margin:0;min-width:0}
+.bf-contact b{
+  display:block;color:var(--brand);font-size:9.4px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px;
+}
+.bf-contact a{
+  color:#E4F0F3;font-size:13.5px;font-weight:500;text-decoration:none;
+  transition:color var(--t);font-family:'JetBrains Mono',monospace;
+}
+.bf-contact a:hover{color:var(--brand)}
+.bf-contact a:focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:4px}
+/* the address needs ~200px and a half-column only gives ~208px, so it was
+   wrapping the final letter onto its own line — give it the full row and
+   stop breaking mid-word (`anywhere` is what split it after the "." ) */
+.bf-wide{grid-column:1 / -1}
+.bf-contact a.mail{
+  font-family:Inter,sans-serif;font-size:12.6px;
+  overflow-wrap:break-word;word-break:normal;
+}
+.bf-bottom{
+  border-top:1px solid rgba(255,255,255,.1);padding:11px 0;text-align:center;
+  font-size:11.4px;color:#7B99A1;
+}
+
+/* ─────────── Calculator picker ─────────── */
+.picker{margin-bottom:var(--s3)}
+.picker-lbl{
+  font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--c700);margin-bottom:12px;
+}
+.calcnav{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.calctab{
+  height:auto;min-height:58px;width:100%;padding:12px 14px;
+  background:var(--white);color:var(--c800);
+  border:1.5px solid var(--c200);border-radius:var(--r-btn);
+  box-shadow:var(--sh-xs);font-size:14px;font-weight:700;line-height:1.3;
+  transition:background var(--t),border-color var(--t),color var(--t),
+             box-shadow var(--t),transform var(--t-fast);
+}
+.calctab:hover{
+  background:var(--c50);border-color:var(--field-hov);
+  transform:translateY(-1px);box-shadow:var(--sh-sm);
+}
+.calctab[aria-selected="true"]{
+  background:var(--brand);border-color:var(--brand);color:var(--navy);
+  box-shadow:var(--sh-sm);transform:none;
+}
+.calctab[aria-selected="true"]:hover{background:var(--c250);border-color:var(--c250)}
+
+/* ─────────── Syringe disclosure ─────────── */
+.btn-soft{
+  height:46px;padding:0 18px;font-size:13.5px;font-weight:600;
+  background:var(--c50);color:var(--c800);
+  border:1.5px solid var(--c200);box-shadow:none;
+}
+.btn-soft:hover{
+  background:var(--c100);border-color:var(--field-hov);
+  box-shadow:var(--sh-xs);transform:none;
+}
+.btn-soft:active{transform:none;background:var(--c150)}
+.btn-soft[aria-expanded="true"]{
+  background:var(--c600);border-color:var(--c600);color:var(--white);
+}
+.btn-soft .chev{display:inline-block;margin-left:2px;transition:transform var(--t)}
+.btn-soft[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.syr-toggles{margin-top:var(--s2)}
+.syrbox{
+  margin-top:12px;padding:var(--s3) var(--s2) var(--s2);
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);
+  animation:resultIn 200ms cubic-bezier(.4,0,.2,1);
+}
+/* dose exceeds the barrel — the drawing is clamped at 100 units, so mark it
+   as not-to-scale instead of showing a "full" syringe as if it were valid */
+.syrbox.clipped{background:var(--red-bg);border-color:var(--red-line)}
+.syrbox.clipped .syr-lbl{color:var(--red)}
+.syrbox.clipped .s-fill{fill:#E9A8A2}
+.syrbox.clipped .s-coText{fill:var(--red)}
+.syrbox.clipped .s-coArrow{stroke:var(--red)}
+
+/* ─────────── Welcome overlay ───────────
+   Dismissal is driven by a CSS animation, not JavaScript, so a scripting
+   error can never leave the page permanently covered. JS only removes the
+   node afterwards and allows an early skip. */
+.splash{
+  position:fixed;inset:0;z-index:9999;display:flex;
+  align-items:center;justify-content:center;text-align:center;padding:24px;
+  background:
+    radial-gradient(circle at 50% 34%,#FFFFFF 0%,#F4FAFC 42%,#E4F1F7 100%);
+  animation:splashOut .5s cubic-bezier(.4,0,.2,1) 2.15s forwards;
+}
+@keyframes splashOut{to{opacity:0;visibility:hidden}}
+.splash-inner{max-width:520px}
+.sp-logo .word{
+  font-family:'Montserrat',sans-serif;font-weight:800;font-size:clamp(34px,7vw,50px);
+  letter-spacing:-.022em;color:var(--navy);line-height:1;
+}
+/* --c600 rather than --brand: the light-blue brand tone is only ~1.5:1 on
+   white, --c600 is 6.7:1 and still reads as the brand colour */
+.sp-logo .word span{color:var(--c600)}
+.sp-logo .word sup{font-size:.3em;vertical-align:super;color:var(--c600)}
+.sp-logo .sub{
+  font-family:'Montserrat',sans-serif;font-size:8.6px;font-weight:700;
+  letter-spacing:.24em;color:var(--c700);text-transform:uppercase;margin-top:9px;
+}
+.sp-stars{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:9px}
+.sp-stars i{width:34px;height:1px;background:var(--c200)}
+.sp-stars b{color:#E8A700;font-size:11.5px;letter-spacing:2.5px}
+.splash h2{
+  color:var(--navy);font-size:clamp(19px,3.4vw,25px);font-weight:800;
+  letter-spacing:-.02em;margin-top:30px;
+}
+.splash p{color:var(--muted);font-size:15px;line-height:1.6;margin-top:10px}
+.sp-bar{
+  width:160px;height:3px;margin:26px auto 0;border-radius:3px;overflow:hidden;
+  background:var(--c150);
+}
+.sp-bar i{
+  display:block;height:100%;background:var(--c600);
+  transform:scaleX(0);transform-origin:left;
+  animation:spFill 1.95s linear .2s forwards;
+}
+@keyframes spFill{to{transform:scaleX(1)}}
+.sp-hint{
+  color:var(--soft);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+  font-weight:600;margin-top:14px;
+}
+/* staggered entrance */
+.sp-logo{animation:spUp .75s cubic-bezier(.16,1,.3,1) both}
+.splash h2{animation:spUp .75s cubic-bezier(.16,1,.3,1) .2s both}
+.splash p{animation:spUp .75s cubic-bezier(.16,1,.3,1) .34s both}
+.sp-bar,.sp-hint{animation:spUp .75s cubic-bezier(.16,1,.3,1) .46s both}
+@keyframes spUp{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
+
+/* draws the eye to the picker the moment the overlay clears */
+.calcnav.nudge .calctab{animation:tabPop .55s cubic-bezier(.16,1,.3,1) both}
+.calcnav.nudge .calctab:nth-child(2){animation-delay:.07s}
+.calcnav.nudge .calctab:nth-child(3){animation-delay:.14s}
+@keyframes tabPop{
+  0%{transform:translateY(7px);opacity:.55}
+  60%{transform:translateY(-2px);opacity:1}
+  100%{transform:none;opacity:1}
+}
+
+/* ─────────── Accessibility ─────────── */
+/* Keep border-radius OUT of the [tabindex] rule: showCalc() assigns .tabIndex,
+   which reflects to a real tabindex attribute, so this selector matches the
+   tabs at (0,2,0) and would stomp their 14px --r-btn radius on focus. */
+a:focus-visible{
+  outline:2px solid var(--c500);outline-offset:3px;border-radius:6px;
+}
+[tabindex]:focus-visible{
+  outline:2px solid var(--c500);outline-offset:3px;
+}
+/* These sit AFTER the matching :hover rules on purpose — they tie on
+   specificity (0,2,0), so source order is what stops a hovered-and-focused
+   control from losing its focus indicator. outline is used rather than
+   box-shadow because :hover overwrites box-shadow. */
+.calctab:focus-visible{
+  outline:2px solid var(--c500);outline-offset:3px;border-radius:var(--r-btn);
+}
+.btn-soft:focus-visible{
+  outline:2px solid var(--c500);outline-offset:3px;
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;scroll-behavior:auto !important;
+  }
+  /* the blanket rule above kills the duration but NOT the 2.15s delay, which
+     would leave the overlay sitting there — so remove it outright instead */
+  .splash{display:none !important}
+}
+
+/* ─────────── Responsive ─────────── */
+@media(max-width:760px){
+  .wrap{padding:0 var(--s2)}
+  /* 1fr floors at min-content, so three tabs + gaps need ~359px and overflow
+     the page on any viewport under ~391px (iPhone SE/12/13, 360px Android) */
+  .calcnav{grid-template-columns:1fr}
+  .calctab{min-width:0}
+  header{padding:var(--s3) 0;margin-bottom:var(--s3)}
+  .card{padding:var(--s3);border-radius:16px}
+  .result{padding:var(--s3)}
+  .bf-grid{grid-template-columns:1fr;gap:var(--s3)}
+  .bf-rows{grid-template-columns:1fr;gap:12px}
+  .brandfoot{padding:var(--s4) 0 0;margin-top:var(--s5)}
+  .tiles{grid-template-columns:1fr;gap:12px}
+  .tile .v{font-size:30px}
+  .tile{padding:var(--s2)}
+}
+</style>
+</head>
+<body>
+
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="splash-inner">
+    <div class="sp-logo">
+      <div class="word">EHC<span>NYC</span><sup>&reg;</sup></div>
+      <div class="sub">Elite Health Center NYC</div>
+      <div class="sp-stars"><i></i><b>★★★★★</b><i></i></div>
+    </div>
+    <h2>Welcome to Elite Health Center NYC</h2>
+    <p>Choose your medication program below to open its dose converter.</p>
+    <div class="sp-bar"><i></i></div>
+    <div class="sp-hint">Tap anywhere to continue</div>
+  </div>
+</div>
+
+<div class="safety">
+  ⚕️ <b>Not medical advice.</b> Always confirm your dose, vial concentration, and syringe type with your prescribing provider or pharmacist before drawing.
+</div>
+
+<header>
+  <div class="wrap">
+    <div class="head-top">
+      <div class="logo">
+        <div class="word">EHC<span>NYC</span><sup>™</sup></div>
+        <div class="sub">Elite Health Center NYC</div>
+      </div>
+    </div>
+    <span class="badge">Dose Conversion Calculator</span>
+    <h1>Dose &amp; Unit Converter</h1>
+    <p>Enter a concentration and dose to get the volume and syringe units.</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- Calculator picker + the three calculators are generated here -->
+  <div class="picker">
+    <div class="picker-lbl">Choose a calculator</div>
+    <div class="calcnav" id="calcnav" role="tablist" aria-label="Choose a calculator"></div>
+  </div>
+  <div id="calcs"></div>
+
+  <div class="disclaimer">
+    <b>Medical disclaimer:</b> This tool performs unit conversion only. It does not recommend, verify, or adjust any dose,
+    and it is not medical advice. Compounded medications vary in concentration between vials, brands, and pharmacies —
+    a value that is correct for one vial can be a serious overdose from another. Always confirm your prescribed dose,
+    your vial's labeled concentration, and your syringe's units-per-mL with your prescribing provider or pharmacist
+    before drawing or injecting. Never adjust a dose based on this calculator alone. If you suspect a dosing error or
+    are experiencing symptoms, contact your provider or call 911 / Poison Control immediately.
+  </div>
+</div>
+
+<!-- ══════════ SITE FOOTER ══════════ -->
+<footer class="brandfoot">
+  <div class="wrap">
+    <div class="bf-grid">
+      <div>
+        <div class="bf-brand">
+          <div class="logo logo-lockup" role="img" aria-label="Elite Health Center NYC — rated 4.9 out of 5">
+            <div class="word" aria-hidden="true">EHC<span>NYC</span><sup>®</sup></div>
+            <div class="sub" aria-hidden="true">Elite Health Center NYC</div>
+            <div class="logo-stars" aria-hidden="true">
+              <i></i><span>★★★★★</span><i></i>
+            </div>
+          </div>
+        </div>
+        <p class="bf-tag">New York's Premier Online Weight-Loss Clinic. Physician-guided care, delivered.</p>
+        <p class="bf-owner">Owned by <b>Laura Meyer</b>, Director of Operations at Elite Health Center NYC</p>
+      </div>
+
+      <div class="bf-contact">
+        <h5>Contact Us</h5>
+        <div class="bf-rows">
+          <div><b>Main</b><a href="tel:3475779787">347 577 9787</a></div>
+          <div><b>Phone / Text</b><a href="tel:9174086103">917 408 6103</a></div>
+          <div><b>WhatsApp (text only)</b><a href="https://wa.me/19175659360" target="_blank" rel="noopener">917-565-9360</a></div>
+          <div class="bf-wide"><b>Email</b><a class="mail" href="mailto:support@elitehealthcenternyc.com">support@elitehealthcenternyc.com</a></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bf-bottom">© 2026 Elite Health Center NYC. All rights reserved.</div>
+  </div>
+</footer>
+
+<script>
+const r2 = n => Math.round(n*100)/100;
+const r3 = n => Math.round(n*1000)/1000;
+const UNITS = 100;   // U-100 syringe
+const CAP   = 1;     // standard 1 mL syringe
+const SYR_TOP = 36, SYR_SPAN = 236;
+
+/* ---- One collapsible syringe block. Note it contains NO <svg>: the SVG is
+       mounted separately by initSyringe(), because putting more than one
+       <svg> into a single innerHTML mangles every one after the first. ---- */
+function syrBlock(uid, key, label){
+  return `
+    <div class="syr-toggles">
+      <button type="button" class="btn btn-soft c-tog-${key}" aria-expanded="false" aria-controls="syr-${uid}-${key}">
+        <span class="tog-word">Show</span>&nbsp;syringe — ${label}&nbsp;<span class="chev">▾</span>
+      </button>
+    </div>
+    <div class="syrbox c-syrbox-${key} hide" id="syr-${uid}-${key}">
+      <div class="syr-lbl"><span class="s-lbl">—</span></div>
+      <div class="s-host"></div>
+    </div>`;
+}
+
+/* ---- Calculator markup (one per medication) ---- */
+function calcMarkup(c){
+  const uid = c.uid, med = c.med, conc = c.conc, newConc = c.newConc;
+  return `
+  <div class="card dosecalc" id="panel-${uid}" role="tabpanel" aria-labelledby="tab-${uid}"
+       data-med="${med}" data-uid="${uid}" data-newconc="${newConc}">
+    <div class="card-head">
+      <h2>${med} — Dose → Volume → Units</h2>
+    </div>
+
+    <div class="step c-s1">
+      <div class="step-lbl"><span class="step-n">1</span><span>Concentration of current ${c.short || med} (mg/mL)</span></div>
+      <div class="conc-input">
+        <input type="number" class="c-conc" step="0.1" min="0" value="${conc || ''}" placeholder="mg/mL">
+        <span class="cunit">mg/mL</span>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="med-display empty c-display"><i></i><span class="ph">Enter the concentration…</span></div>
+
+      <div class="unit-tip">💡 <b>Units are the markers on your syringe</b></div>
+      <a class="btn btn-unit"
+         href="https://www.canva.com/design/DAHNOlEeBpk/vORNErjzqZoq-_qUPGO3fQ/view"
+         target="_blank" rel="noopener noreferrer">
+        🔗&nbsp;Click here to view your dose in # of units in a syringe
+      </a>
+    </div>
+
+    <div class="step c-s2">
+      <div class="step-lbl"><span class="step-n">2</span><span>Enter dose</span><small>in mg or units</small></div>
+      <div class="dose-row">
+        <input type="number" class="c-dose" step="0.01" min="0" placeholder="e.g. 4.4">
+        <select class="c-doseUnit"><option value="mg">mg</option><option value="units">units</option></select>
+      </div>
+    </div>
+
+    <div class="result is-empty c-result">
+      <div class="res-eyebrow">Current dose</div>
+      <div class="tiles" style="grid-template-columns:1fr 1fr">
+        <div class="tile c-t-Dose"><b>Dose</b><div class="v c-v-Dose">—<span>mg</span></div><div class="flag c-f-Dose"></div></div>
+        <div class="tile c-t-Units"><b>Units to draw</b><div class="v c-v-Units">—<span>units</span></div><div class="flag c-f-Units"></div></div>
+      </div>
+      <div class="math c-outMath"></div>
+    </div>
+
+    <div class="formula-note">Volume (mL) = dose (mg) ÷ concentration (mg/mL) &nbsp;·&nbsp; Units = volume (mL) × 100</div>
+
+    ${syrBlock(uid, 'cur', 'current dose')}
+
+    <div class="alert info">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      <div>Units assume a <b>U-100</b> syringe — 100 units per 1 mL. Example: <span class="mono">0.44 mL = 44 units</span>. ⚠️ If a <b>U-40</b> syringe is used instead, the unit count differs — always check the syringe barrel.</div>
+    </div>
+
+    <div class="alert danger hide c-alertOver">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      <div><b>Volume exceeds 1 mL.</b> That's more than a standard 1 mL syringe holds — re-check the dose and concentration with the provider.</div>
+    </div>
+
+    <div class="alert warn hide c-alertRound">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg>
+      <div><b>Not a whole unit.</b> Exact value is <span class="mono c-exactU"></span> units. Syringes are marked in whole units — confirm rounding with your pharmacist.</div>
+    </div>
+
+    <div class="step done c-s3" style="margin-top:32px;padding-top:24px;border-top:1px dashed var(--line)">
+      <div class="step-lbl"><span class="step-n">3</span><span>New concentration</span></div>
+      <div class="med-display"><i></i><span>${newConc} mg/mL</span></div>
+    </div>
+
+    <div class="result is-empty c-newResult" style="margin-top:16px">
+      <div class="res-eyebrow">New dose — same mg, ${newConc} mg/mL vial</div>
+      <div class="tiles" style="grid-template-columns:1fr 1fr">
+        <div class="tile calc"><b>New Dose</b><div class="v c-nvVol">—<span>mL</span></div><div class="flag">Calculated</div></div>
+        <div class="tile calc"><b>New Units</b><div class="v c-nvUnits">—<span>units</span></div><div class="flag">Calculated</div></div>
+      </div>
+      <div class="math c-newMath">Enter a current dose above.</div>
+    </div>
+
+    <div class="alert danger hide c-alertOverNew">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      <div><b>New dose exceeds 1 mL.</b> At ${newConc} mg/mL this dose needs <span class="mono c-nvOverVol"></span> mL — more than a standard 1 mL syringe holds, so it cannot be drawn in one injection. The syringe below is drawn full and <b>cannot show the true amount</b>. Confirm with the prescribing provider.</div>
+    </div>
+
+    ${syrBlock(uid, 'new', 'new dose')}
+  </div>`;
+}
+
+/* ---- The syringe SVG. Uses s-* classes (not c-*) so a card-level
+       root.querySelector('.c-…') can never reach inside a syringe —
+       there are two of them per card. ---- */
+function syringeSVG(uid, key){
+  return `<svg class="syringe" viewBox="0 0 200 330" aria-hidden="true">
+    <defs>
+      <marker id="arrow-${uid}-${key}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+        <path d="M0 0 L10 5 L0 10 z" fill="#186478"/>
+      </marker>
+    </defs>
+    <line x1="70" y1="5" x2="70" y2="26" stroke="#8FB2BE" stroke-width="1.6"/>
+    <rect x="64" y="26" width="12" height="7" rx="1.5" fill="#8FB2BE"/>
+    <rect x="48" y="32" width="44" height="250" rx="5" fill="#fff" stroke="#A6CBD9" stroke-width="1.6"/>
+    <rect class="s-fill" x="50" y="36" width="40" height="0" fill="#8BCBDD"/>
+    <g class="s-ticks"></g>
+    <text x="44" y="24" text-anchor="end" font-size="7.5" fill="#587581" font-family="Inter,Arial,sans-serif">units</text>
+    <line class="s-rod" x1="70" y1="60" x2="70" y2="308" stroke="#A6CBD9" stroke-width="3"/>
+    <rect x="52" y="308" width="36" height="7" rx="2" fill="#8FB2BE"/>
+    <rect x="34" y="284" width="72" height="6" rx="2" fill="#A6CBD9"/>
+    <rect class="s-stopper" x="48" y="33" width="44" height="5" rx="1" fill="#092E39" opacity=".5"/>
+    <g class="s-callout" style="display:none">
+      <line class="s-coArrow" x1="120" y1="150" x2="94" y2="150" stroke="#186478" stroke-width="1.6" marker-end="url(#arrow-${uid}-${key})"/>
+      <text class="s-coText" x="124" y="153" font-size="12.5" font-weight="700" fill="#092E39" font-family="Inter,Arial,sans-serif">— units</text>
+    </g>
+  </svg>`;
+}
+
+/* ---- Mount ONE syringe into its box; returns its set(units, mL) fn.
+       Exactly one <svg> per innerHTML assignment — several at once
+       mangles all but the first. ---- */
+function initSyringe(box, uid, key){
+  box.querySelector('.s-host').innerHTML = syringeSVG(uid, key);
+  const q = s => box.querySelector(s);
+
+  let g = '';
+  for(let u = 5; u <= 100; u += 5){
+    const y = SYR_TOP + (u/100)*SYR_SPAN, M = (u % 10 === 0);
+    /* graduations sit on the LEFT of the barrel so the callout arrow
+       (x 94-120, on the right) can never strike through a tick number —
+       they collide at every multiple of 10 units otherwise. */
+    g += `<line x1="48" y1="${y}" x2="${M?64:57}" y2="${y}" stroke="#8FB2BE" stroke-width="${M?1.5:1}"/>`;
+    if(M) g += `<text x="44" y="${y+3.4}" text-anchor="end" font-size="10" font-weight="600" fill="#38545F" font-family="Inter,Arial,sans-serif">${u}</text>`;
+  }
+  q('.s-ticks').innerHTML = g;
+
+  return function set(units, vol){
+    /* The barrel only holds 100 units, so the drawing is clamped. Say so
+       loudly — a full barrel labelled "150 units" is a drawing that
+       contradicts its own caption. */
+    const over = units > 100;
+    const capped = Math.max(0, Math.min(units, 100)), h = (capped/100)*SYR_SPAN, stopY = SYR_TOP + h;
+    q('.s-fill').setAttribute('height', h);
+    q('.s-stopper').setAttribute('y', stopY - 2.5);
+    q('.s-rod').setAttribute('y1', stopY);
+    box.classList.toggle('clipped', over);
+    const co = q('.s-callout');
+    if(units > 0){
+      co.style.display = '';
+      q('.s-coArrow').setAttribute('y1', stopY);
+      q('.s-coArrow').setAttribute('y2', stopY);
+      q('.s-coText').setAttribute('y', stopY + 4);
+      /* keep this label short — the viewBox is only 200 wide and the text
+         starts at x=124, so a longer string is clipped. The red fill,
+         red caption and the danger alert carry the over-capacity meaning. */
+      q('.s-coText').textContent = `${r2(units)} units`;
+      q('.s-lbl').textContent = over
+        ? `Over capacity — ${r2(units)} units · ${r3(vol)} mL needs more than one syringe`
+        : `Fill to ${r2(units)} units  ·  ${r3(vol)} mL`;
+    } else {
+      co.style.display = 'none';
+      q('.s-lbl').textContent = '—';
+    }
+  };
+}
+
+/* ---- Wire up one calculator instance (scoped to its root) ---- */
+function initCalc(root){
+  const q = s => root.querySelector(s);
+  const med = root.dataset.med;
+  const uid = root.dataset.uid;
+  const NEWCONC = parseFloat(root.dataset.newconc) || 0;   // fixed per medication
+
+  const setFill    = initSyringe(q('.c-syrbox-cur'), uid, 'cur');
+  const setFillNew = initSyringe(q('.c-syrbox-new'), uid, 'new');
+
+  /* collapsible syringes — they take a lot of vertical space, so both
+     start closed and are opened on demand */
+  [['cur','current dose'], ['new','new dose']].forEach(function(pair){
+    const key = pair[0];
+    const btn = q('.c-tog-' + key), box = q('.c-syrbox-' + key);
+    btn.addEventListener('click', function(){
+      const open = !box.classList.toggle('hide');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.querySelector('.tog-word').textContent = open ? 'Hide' : 'Show';
+    });
+  });
+
+  function updateNew(mg){
+    const nc = NEWCONC;
+    if(mg > 0 && nc > 0){
+      /* Round the volume ONCE and derive units from that rounded value, so the
+         math line the user checks actually evaluates to the number printed
+         beside it. */
+      const nVol = r3(mg/nc), nU = r2(nVol*UNITS);
+      q('.c-nvVol').innerHTML   = `${nVol}<span>mL</span>`;
+      q('.c-nvUnits').innerHTML = `${nU}<span>units</span>`;
+      q('.c-newMath').innerHTML = `${r3(mg)} mg ÷ ${nc} mg/mL = <b>${nVol} mL</b><br>${nVol} mL × ${UNITS} = <b>${nU} units</b>`;
+      q('.c-newResult').classList.remove('is-empty');
+      /* the new vial is fixed and often WEAKER than the current one, so an
+         un-drawable volume is reachable with ordinary doses — must warn */
+      q('.c-alertOverNew').classList.toggle('hide', nVol <= CAP);
+      if(nVol > CAP) q('.c-nvOverVol').textContent = nVol;
+      setFillNew(nU, nVol);
+    } else {
+      q('.c-nvVol').innerHTML = '—<span>mL</span>';
+      q('.c-nvUnits').innerHTML = '—<span>units</span>';
+      q('.c-newMath').textContent = 'Enter a current dose above.';
+      q('.c-newResult').classList.add('is-empty');
+      q('.c-alertOverNew').classList.add('hide');
+      setFillNew(0, 0);
+    }
+  }
+
+  function calc(){
+    const conc = parseFloat(q('.c-conc').value) || 0;
+    const dose = parseFloat(q('.c-dose').value) || 0;
+    const unit = q('.c-doseUnit').value;
+
+    q('.c-display').innerHTML = conc > 0
+      ? `<i></i><span>${med} — ${conc} mg/mL</span>`
+      : `<i></i><span class="ph">Enter the concentration…</span>`;
+    q('.c-display').classList.toggle('empty', !(conc > 0));
+    q('.c-s1').classList.toggle('done', conc > 0);
+    q('.c-s2').classList.toggle('done', dose > 0);
+    q('.c-result').classList.toggle('is-empty', !(conc > 0 && dose > 0));
+
+    /* keep the unit sublabel when blanking — the markup and the
+       `.result.is-empty .tile .v span` rule both depend on it, and dropping
+       it also causes a ~38px reflow jump when a value appears */
+    const UNIT_OF = { Dose:'mg', Units:'units' };
+    const blank = () => ['Dose','Units'].forEach(k => {
+      q('.c-v-'+k).innerHTML = `—<span>${UNIT_OF[k]}</span>`;
+      q('.c-f-'+k).textContent = '';
+    });
+
+    if(conc <= 0 || dose <= 0){
+      blank(); q('.c-outMath').textContent = 'Enter a concentration and a dose.';
+      setFill(0, 0);
+      q('.c-alertOver').classList.add('hide'); q('.c-alertRound').classList.add('hide');
+      updateNew(0);
+      return;
+    }
+
+    /* Round the volume ONCE, then derive everything shown (units, syringe fill,
+       math line) from that single value — otherwise the printed multiplication
+       does not evaluate to the printed answer, e.g. "0.088 mL × 100 = 8.75". */
+    let mg, vol, math;
+    if(unit === 'mg'){
+      mg = dose; vol = r3(mg/conc);
+    } else {
+      vol = r3(dose/UNITS); mg = vol*conc;
+    }
+    const units = r2(vol*UNITS);
+    if(unit === 'mg'){
+      math = `${r3(mg)} mg ÷ ${conc} mg/mL = <b>${vol} mL</b><br>${vol} mL × ${UNITS} = <b>${units} units</b>`;
+    } else {
+      math = `${dose} units ÷ ${UNITS} = <b>${vol} mL</b><br>${vol} mL × ${conc} mg/mL = <b>${r3(mg)} mg</b>`;
+    }
+
+    q('.c-v-Dose').innerHTML  = `${r3(mg)}<span>mg</span>`;
+    q('.c-v-Units').innerHTML = `${units}<span>units</span>`;
+    q('.c-outMath').innerHTML = math;
+
+    const givenKey = unit === 'mg' ? 'Dose' : 'Units';
+    ['Dose','Units'].forEach(k => {
+      const g = k === givenKey;
+      q('.c-t-'+k).classList.toggle('given', g);
+      q('.c-t-'+k).classList.toggle('calc', !g);
+      q('.c-f-'+k).textContent = g ? 'You entered' : 'Calculated';
+    });
+
+    setFill(units, vol);
+    q('.c-alertOver').classList.toggle('hide', vol <= CAP);
+    const notWhole = Math.abs(units - Math.round(units)) > 0.05;
+    q('.c-alertRound').classList.toggle('hide', !notWhole);
+    if(notWhole) q('.c-exactU').textContent = r2(units);
+    updateNew(mg);
+  }
+
+  root.querySelectorAll('.c-conc, .c-dose').forEach(i => i.addEventListener('input', calc));
+  q('.c-doseUnit').addEventListener('change', calc);
+  calc();
+}
+
+/* ---- The three calculators.
+       conc    = starting concentration (blank = entered manually)
+       newConc = FIXED new-vial concentration for that medication
+       short   = name used in the Step 1 label; defaults to `med`. The blend
+                 is dosed on its Semaglutide content, so Step 1 asks for that
+                 rather than the full product name.                    ---- */
+const CALCS = [
+  { uid:'tirz',  med:'Tirzepatide',                 tab:'Tirzepatide Calculator',                 newConc:'10'  },
+  { uid:'sema',  med:'Semaglutide',                 tab:'Semaglutide Calculator',                 newConc:'2.5' },
+  { uid:'semgb', med:'Semaglutide / Glycine / B12', tab:'Semaglutide / Glycine / B12',
+    short:'Semaglutide', newConc:'5' }
+];
+
+const host = document.getElementById('calcs');
+const nav  = document.getElementById('calcnav');
+
+function showCalc(i, focusTab){
+  CALCS.forEach(function(_, j){
+    const on = (j === i);
+    host.children[j].classList.toggle('hide', !on);
+    nav.children[j].setAttribute('aria-selected', on ? 'true' : 'false');
+    /* roving tabindex: only the selected tab is in the tab order, arrows
+       move between them — that is what role="tab" promises to AT users */
+    nav.children[j].tabIndex = on ? 0 : -1;
+  });
+  if(focusTab) nav.children[i].focus();
+}
+
+nav.addEventListener('keydown', function(e){
+  const cur = CALCS.findIndex(function(_, j){
+    return nav.children[j].getAttribute('aria-selected') === 'true';
+  });
+  let next = null;
+  if(e.key === 'ArrowRight') next = (cur + 1) % CALCS.length;
+  else if(e.key === 'ArrowLeft') next = (cur - 1 + CALCS.length) % CALCS.length;
+  else if(e.key === 'Home') next = 0;
+  else if(e.key === 'End') next = CALCS.length - 1;
+  if(next !== null){ e.preventDefault(); showCalc(next, true); }
+});
+
+/* Build each calculator on its own — setting innerHTML with several SVGs
+   at once mangles all but the first, and initCalc mounts each syringe
+   separately for the same reason. */
+CALCS.forEach(function(c, i){
+  const wrap = document.createElement('div');
+  wrap.innerHTML = calcMarkup(c);        // contains no <svg>
+  const el = wrap.firstElementChild;
+  host.appendChild(el);
+  initCalc(el);
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'calctab';
+  btn.id = 'tab-' + c.uid;
+  btn.setAttribute('role', 'tab');
+  btn.setAttribute('aria-controls', 'panel-' + c.uid);
+  btn.textContent = c.tab;
+  btn.addEventListener('click', function(){ showCalc(i); });
+  nav.appendChild(btn);
+});
+
+showCalc(0);   // land on Tirzepatide
+
+/* ---- Welcome overlay: allow an early skip, then drop the node.
+        The CSS animation already hides it on its own, so none of this is
+        load-bearing — it only makes the overlay skippable and removes it
+        from the DOM so it can never intercept a click. ---- */
+(function(){
+  const sp = document.getElementById('splash');
+  if(!sp) return;
+  let gone = false;
+  function dismiss(){
+    if(gone) return;
+    gone = true;
+    sp.remove();
+    const nav = document.getElementById('calcnav');
+    if(nav) nav.classList.add('nudge');
+  }
+  sp.addEventListener('click', dismiss);
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') dismiss();
+  });
+  setTimeout(dismiss, 2700);   // just after the CSS fade-out completes
+})();
+</script>
+</body>
+</html>
